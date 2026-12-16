@@ -184,7 +184,7 @@ item(FEAT_TRAINS, wagon_open, 10) {
         cost_factor:                  130;
         running_cost_factor:          0;
         refittable_cargo_classes:     bitmask(CC_BULK, CC_PIECE_GOODS);
-        non_refittable_cargo_classes: bitmask(CC_LIQUID, CC_PASSENGERS, CC_REFRIGERATED);
+        non_refittable_cargo_classes: bitmask(CC_PASSENGERS, CC_REFRIGERATED);
         default_cargo_type:           COAL;
         cargo_capacity:               15;
     }
@@ -206,8 +206,8 @@ item(FEAT_TRAINS, wagon_van, 11) {
         weight:                       7 ton;
         cost_factor:                  140;
         running_cost_factor:          0;
-        refittable_cargo_classes:     bitmask(CC_PIECE_GOODS, CC_EXPRESS, CC_MAIL, CC_ARMOURED, CC_REFRIGERATED, CC_PASSENGERS);
-        non_refittable_cargo_classes: bitmask(CC_LIQUID);
+        refittable_cargo_classes:     bitmask(CC_PIECE_GOODS, CC_EXPRESS, CC_MAIL, CC_ARMOURED, CC_REFRIGERATED, CC_PASSENGERS, CC_COVERED);
+        non_refittable_cargo_classes: NO_CARGO_CLASS;
         default_cargo_type:           GOOD;
         cargo_capacity:               15;
     }

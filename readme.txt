@@ -31,7 +31,7 @@ Vehicles
 Locomotives
   VL-7 two-speed geared locomotive (steam)   from 1920
       Seven-axle two-speed locomotive built for mountain routes
-  NOL-4 B'B' (diesel)                        from 1965
+  NOL-4 (Series 740) B'B' (diesel)                        from 1965
       Modern diesel, faster and more powerful but with lower tractive effort
 
 Wagons (all from 1895)
