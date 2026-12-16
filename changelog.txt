@@ -1,0 +1,12 @@
+Kljukovina narrow gauge - changelog
+===================================
+
+Version 1 (2026-12-16)
+- First release.
+- Locomotives: VL-7 two-speed geared locomotive (steam, with tender),
+  NOL-4 B'B' (diesel).
+- Wagons: Open Wagon (with tarpaulin loading stages), Covered Van,
+  Tank Wagon, Passenger Coach.
+- Track: uses 7AAN / NAAN / NGRL narrow gauge track (e.g. SETS: Narrow
+  gauge), falling back to normal rail.
+- Cargo assigned by cargo class; compatible with default cargoes and FIRS.
