@@ -1,0 +1,260 @@
+/*
+ * Runs on SETS: Narrow gauge (NAAN), or any track set with 750 mm (7AAN)
+ * or legacy narrow gauge (NGRL). Falls back to normal rail if none loaded.
+ */
+
+grf {
+    grfid:   "KNG1";                 // change to your own unique 4-char ID
+    name:    string(STR_GRF_NAME);
+    desc:    string(STR_GRF_DESC);
+    version: 1;
+    min_compatible_version: 1;
+}
+
+// ---- Vehicle lengths, in 1/8 of a full vehicle. Change them ONLY here. ----
+// LEN_... = how long the vehicle is DRAWN in its PNG. The 4-view wagons'
+// sprite templates use this, so they always line up.
+// GAP = extra space behind each vehicle (couplings/buffers), added to "length:".
+// (tools/make_placeholders.py reads the LEN_... values too.)
+#define GAP             1
+#define LEN_VL7         6
+#define LEN_VL7_TENDER  3
+#define LEN_NOL4        6
+#define LEN_OPEN        5
+#define LEN_VAN         6
+#define LEN_TANK        4
+#define LEN_COACH       6
+
+// Track: first label that exists in the game is used
+railtypetable {
+    NG750: ["7AAN", "NAAN", "NGRL", "RAIL"],
+}
+
+cargotable {
+    PASS, MAIL, COAL, IORE, GRAI, WOOD, GOOD, STEL, LVST, VALU, OIL_, WATR,
+}
+
+// One row of 8 views: x, y, w, h, x-offset, y-offset
+// (same layout and offsets as the official NML train example)
+template tmpl_train() {
+    [  1, 1,  8, 24,  -3, -12]
+    [ 10, 1, 22, 20, -14, -12]
+    [ 33, 1, 32, 16, -16, -12]
+    [ 66, 1, 22, 20,  -6, -12]
+    [ 89, 1,  8, 24,  -3, -12]
+    [ 98, 1, 22, 20, -14, -12]
+    [121, 1, 32, 16, -16, -12]
+    [154, 1, 22, 20,  -6, -12]
+}
+
+// Symmetric vehicles (same from both ends): only views 0-3 are drawn, in the
+// first half of the sheet. Views 4-7 reuse them, shifted because a shortened
+// vehicle is drawn against its front end. L = vehicle length (1-8).
+// Y = top of the sprite row: 1 for the first row, 27 for the second, 53 for the third.
+template tmpl_train_sym(L, Y) {
+    [  1, Y,  8, 24,  -3,                -12]
+    [ 10, Y, 22, 20, -14,                -12]
+    [ 33, Y, 32, 16, -16,                -12]
+    [ 66, Y, 22, 20,  -6,                -12]
+    [  1, Y,  8, 24,  -3,                -12 + 2 * (8 - L)]
+    [ 10, Y, 22, 20, -14 - 2 * (8 - L),  -12 + (8 - L)]
+    [ 33, Y, 32, 16, -16 - 4 * (8 - L),  -12]
+    [ 66, Y, 22, 20,  -6 - 2 * (8 - L),  -12 - (8 - L)]
+}
+
+spriteset(ss_vl7, "gfx/vl7.png")        { tmpl_train() }
+spriteset(ss_vl7_tender,  "gfx/vl7_tender.png") { tmpl_train() }
+spriteset(ss_nol4,      "gfx/nol4.png")      { tmpl_train() }
+// Open wagon: 3 rows in one sheet = loading stages (empty, tarp low, tarp high)
+spriteset(ss_wagon_open_empty, "gfx/wagon_open.png") { tmpl_train_sym(LEN_OPEN, 1) }
+spriteset(ss_wagon_open_half,  "gfx/wagon_open.png") { tmpl_train_sym(LEN_OPEN, 27) }
+spriteset(ss_wagon_open_full,  "gfx/wagon_open.png") { tmpl_train_sym(LEN_OPEN, 53) }
+// OpenTTD picks from these lists by how full the wagon is (first = empty)
+spritegroup sg_wagon_open {
+    loading: [ss_wagon_open_empty, ss_wagon_open_half, ss_wagon_open_full];
+    loaded:  [ss_wagon_open_empty, ss_wagon_open_half, ss_wagon_open_full];
+}
+spriteset(ss_wagon_van,   "gfx/wagon_van.png")   { tmpl_train_sym(LEN_VAN, 1) }
+spriteset(ss_wagon_tank,  "gfx/wagon_tank.png")  { tmpl_train_sym(LEN_TANK, 1) }
+spriteset(ss_coach,       "gfx/coach.png")       { tmpl_train_sym(LEN_COACH, 1) }
+
+/* ---------------- Locomotives ---------------- */
+
+
+/* Tender for the VL7: added automatically as an articulated part.
+   NO_CLIMATE keeps it out of the purchase list on its own. */
+item(FEAT_TRAINS, tender_VL7, 20) {
+    property {
+        name:                         string(STR_TENDER_VL7);
+        climates_available:           NO_CLIMATE;
+        introduction_date:            date(1920, 1, 1);
+        model_life:                   VEHICLE_NEVER_EXPIRES;
+        vehicle_life:                 35;
+        length:                       LEN_VL7_TENDER + GAP;
+        track_type:                   NG750;
+        sprite_id:                    SPRITE_ID_NEW_TRAIN;
+        speed:                        0;
+        power:                        0;
+        weight:                       10 ton;
+        cost_factor:                  0;
+        running_cost_factor:          0;
+        visual_effect_and_powered:    visual_effect_and_powered(VISUAL_EFFECT_DISABLE, 0, DISABLE_WAGON_POWER);
+        cargo_capacity:               0;
+        refittable_cargo_classes:     NO_CARGO_CLASS;
+    }
+    graphics { default: ss_vl7_tender; }
+}
+
+// Parts that follow the VL7: 1 = first part after the engine
+switch(FEAT_TRAINS, SELF, sw_vl7_articulated, extra_callback_info1) {
+    1: return tender_VL7;
+    return CB_RESULT_NO_MORE_ARTICULATED_PARTS;
+}
+
+item(FEAT_TRAINS, loco_VL7, 1) {
+    property {
+        name:                         string(STR_LOCO_VL7);
+        climates_available:           ALL_CLIMATES;
+        introduction_date:            date(1920, 1, 1);
+        model_life:                   VEHICLE_NEVER_EXPIRES;
+        vehicle_life:                 35;
+        reliability_decay:            20;
+        length:                       LEN_VL7;
+        track_type:                   NG750;
+        engine_class:                 ENGINE_CLASS_STEAM;
+        sprite_id:                    SPRITE_ID_NEW_TRAIN;
+        speed:                        50 km/h;
+        power:                        450 hp;
+        weight:                       35 ton;
+        tractive_effort_coefficient:  0.5;
+        cost_factor:                  10;
+        running_cost_base:            RUNNING_COST_STEAM;
+        running_cost_factor:          40;
+        visual_effect_and_powered:    visual_effect_and_powered(VISUAL_EFFECT_STEAM, 2, DISABLE_WAGON_POWER);
+        cargo_capacity:               0;
+        refittable_cargo_classes:     NO_CARGO_CLASS;
+    }
+    graphics {
+        articulated_part: sw_vl7_articulated;
+        default:          ss_vl7;
+    }
+}
+
+item(FEAT_TRAINS, loco_NOL4, 2) {
+    property {
+        name:                         string(STR_LOCO_NOL4);
+        climates_available:           ALL_CLIMATES;
+        introduction_date:            date(1965, 1, 1);
+        model_life:                   VEHICLE_NEVER_EXPIRES;
+        vehicle_life:                 30;
+        reliability_decay:            15;
+        length:                       LEN_NOL4 + GAP;
+        track_type:                   NG750;
+        engine_class:                 ENGINE_CLASS_DIESEL;
+        sprite_id:                    SPRITE_ID_NEW_TRAIN;
+        speed:                        80 km/h;
+        power:                        600 hp;
+        weight:                       45 ton;
+        tractive_effort_coefficient:  0.3;
+        cost_factor:                  10;
+        running_cost_base:            RUNNING_COST_DIESEL;
+        running_cost_factor:          55;
+        visual_effect_and_powered:    visual_effect_and_powered(VISUAL_EFFECT_DIESEL, 4, DISABLE_WAGON_POWER);
+        cargo_capacity:               0;
+        refittable_cargo_classes:     NO_CARGO_CLASS;
+    }
+    graphics { default: ss_nol4; }
+}
+
+/* ---------------- Wagons (power 0) ---------------- */
+
+item(FEAT_TRAINS, wagon_open, 10) {
+    property {
+        name:                         string(STR_WAGON_OPEN);
+        climates_available:           ALL_CLIMATES;
+        introduction_date:            date(1895, 1, 1);
+        model_life:                   VEHICLE_NEVER_EXPIRES;
+        vehicle_life:                 40;
+        length:                       LEN_OPEN + GAP;
+        track_type:                   NG750;
+        sprite_id:                    SPRITE_ID_NEW_TRAIN;
+        speed:                        0;          // 0 = no wagon speed limit
+        power:                        0;
+        weight:                       6 ton;
+        cost_factor:                  130;
+        running_cost_factor:          0;
+        refittable_cargo_classes:     bitmask(CC_BULK, CC_PIECE_GOODS);
+        non_refittable_cargo_classes: bitmask(CC_LIQUID, CC_PASSENGERS, CC_REFRIGERATED);
+        default_cargo_type:           COAL;
+        cargo_capacity:               15;
+    }
+    graphics { default: sg_wagon_open; }
+}
+
+item(FEAT_TRAINS, wagon_van, 11) {
+    property {
+        name:                         string(STR_WAGON_VAN);
+        climates_available:           ALL_CLIMATES;
+        introduction_date:            date(1895, 1, 1);
+        model_life:                   VEHICLE_NEVER_EXPIRES;
+        vehicle_life:                 40;
+        length:                       LEN_VAN + GAP;
+        track_type:                   NG750;
+        sprite_id:                    SPRITE_ID_NEW_TRAIN;
+        speed:                        0;
+        power:                        0;
+        weight:                       7 ton;
+        cost_factor:                  140;
+        running_cost_factor:          0;
+        refittable_cargo_classes:     bitmask(CC_PIECE_GOODS, CC_EXPRESS, CC_MAIL, CC_ARMOURED, CC_REFRIGERATED, CC_PASSENGERS);
+        non_refittable_cargo_classes: bitmask(CC_LIQUID);
+        default_cargo_type:           GOOD;
+        cargo_capacity:               15;
+    }
+    graphics { default: ss_wagon_van; }
+}
+
+item(FEAT_TRAINS, coach, 12) {
+    property {
+        name:                         string(STR_COACH);
+        climates_available:           ALL_CLIMATES;
+        introduction_date:            date(1895, 1, 1);
+        model_life:                   VEHICLE_NEVER_EXPIRES;
+        vehicle_life:                 40;
+        length:                       LEN_COACH + GAP;
+        track_type:                   NG750;
+        sprite_id:                    SPRITE_ID_NEW_TRAIN;
+        speed:                        0;
+        power:                        0;
+        weight:                       12 ton;
+        cost_factor:                  180;
+        running_cost_factor:          0;
+        refittable_cargo_classes:     bitmask(CC_PASSENGERS);
+        default_cargo_type:           PASS;
+        cargo_capacity:               32;
+    }
+    graphics { default: ss_coach; }
+}
+
+item(FEAT_TRAINS, wagon_tank, 13) {
+    property {
+        name:                         string(STR_WAGON_TANK);
+        climates_available:           ALL_CLIMATES;
+        introduction_date:            date(1895, 1, 1);
+        model_life:                   VEHICLE_NEVER_EXPIRES;
+        vehicle_life:                 40;
+        length:                       LEN_TANK + GAP;
+        track_type:                   NG750;
+        sprite_id:                    SPRITE_ID_NEW_TRAIN;
+        speed:                        0;
+        power:                        0;
+        weight:                       6 ton;
+        cost_factor:                  150;
+        running_cost_factor:          0;
+        refittable_cargo_classes:     bitmask(CC_LIQUID);
+        non_refittable_cargo_classes: bitmask(CC_PASSENGERS);
+        default_cargo_type:           OIL_;
+        cargo_capacity:               15;
+    }
+    graphics { default: ss_wagon_tank; }
+}

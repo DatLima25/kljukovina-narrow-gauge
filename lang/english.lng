@@ -1,0 +1,12 @@
+##grflangid 0x01
+STR_GRF_NAME      :Kljukovina narrow gauge
+STR_GRF_DESC      :750 mm narrow gauge locomotives and wagons used in Kljukovina. Use with SETS: Narrow gauge (or any track set providing NAAN, 7AAN or NGRL).
+
+STR_LOCO_VL7      :VL-7 mountain locomotive (Steam)
+STR_TENDER_VL7    :VL-7 Tender
+STR_LOCO_NOL4 :NOL-4 (Series 740) B'B' (Diesel)
+
+STR_WAGON_OPEN    :Open Wagon
+STR_WAGON_VAN     :Covered Van
+STR_WAGON_TANK         :Tank Wagon
+STR_COACH         :Passenger Coach
