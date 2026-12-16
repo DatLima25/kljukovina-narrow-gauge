@@ -10,3 +10,5 @@ Version 1 (2026-12-16)
 - Track: uses 7AAN / NAAN / NGRL narrow gauge track (e.g. SETS: Narrow
   gauge), falling back to normal rail.
 - Cargo assigned by cargo class; compatible with default cargoes and FIRS.
+
+V2 fixed cargo types for FIRS
