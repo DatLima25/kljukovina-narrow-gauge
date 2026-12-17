@@ -168,6 +168,23 @@ item(FEAT_TRAINS, loco_NOL4, 2) {
 
 /* ---------------- Wagons (power 0) ---------------- */
 
+// Wagon capacities. With misc_flags bitmask(5) on each wagon, these numbers are
+// used as they are for every cargo: they don't depend on the default cargo or
+// on cargo multipliers (e.g. passengers counting 4x), in any climate or industry set.
+#define CAP_OPEN   15
+#define CAP_VAN    15
+#define CAP_VAN_PM 20      // covered van carrying passengers or mail
+#define CAP_TANK   15
+#define CAP_COACH  32
+
+switch(FEAT_TRAINS, SELF, sw_cap_open,  1) { return CAP_OPEN; }
+switch(FEAT_TRAINS, SELF, sw_cap_tank,  1) { return CAP_TANK; }
+switch(FEAT_TRAINS, SELF, sw_cap_coach, 1) { return CAP_COACH; }
+switch(FEAT_TRAINS, SELF, sw_cap_van, cargo_classes & bitmask(CC_PASSENGERS, CC_MAIL)) {
+    0: return CAP_VAN;
+    return CAP_VAN_PM;
+}
+
 item(FEAT_TRAINS, wagon_open, 10) {
     property {
         name:                         string(STR_WAGON_OPEN);
@@ -186,9 +203,13 @@ item(FEAT_TRAINS, wagon_open, 10) {
         refittable_cargo_classes:     bitmask(CC_BULK, CC_PIECE_GOODS);
         non_refittable_cargo_classes: bitmask(CC_PASSENGERS, CC_REFRIGERATED);
         default_cargo_type:           COAL;
-        cargo_capacity:               15;
+        cargo_capacity:               CAP_OPEN;
+        misc_flags:                   bitmask(5);   // capacity independent of default cargo
     }
-    graphics { default: sg_wagon_open; }
+    graphics {
+        cargo_capacity: sw_cap_open;
+        default:        sg_wagon_open;
+    }
 }
 
 item(FEAT_TRAINS, wagon_van, 11) {
@@ -209,9 +230,13 @@ item(FEAT_TRAINS, wagon_van, 11) {
         refittable_cargo_classes:     bitmask(CC_PIECE_GOODS, CC_EXPRESS, CC_MAIL, CC_ARMOURED, CC_REFRIGERATED, CC_PASSENGERS, CC_COVERED);
         non_refittable_cargo_classes: NO_CARGO_CLASS;
         default_cargo_type:           GOOD;
-        cargo_capacity:               15;
+        cargo_capacity:               CAP_VAN;
+        misc_flags:                   bitmask(5);   // capacity independent of default cargo
     }
-    graphics { default: ss_wagon_van; }
+    graphics {
+        cargo_capacity: sw_cap_van;
+        default:        ss_wagon_van;
+    }
 }
 
 item(FEAT_TRAINS, coach, 12) {
@@ -231,9 +256,13 @@ item(FEAT_TRAINS, coach, 12) {
         running_cost_factor:          0;
         refittable_cargo_classes:     bitmask(CC_PASSENGERS);
         default_cargo_type:           PASS;
-        cargo_capacity:               32;
+        cargo_capacity:               CAP_COACH;
+        misc_flags:                   bitmask(5);   // capacity independent of default cargo
     }
-    graphics { default: ss_coach; }
+    graphics {
+        cargo_capacity: sw_cap_coach;
+        default:        ss_coach;
+    }
 }
 
 item(FEAT_TRAINS, wagon_tank, 13) {
@@ -254,7 +283,11 @@ item(FEAT_TRAINS, wagon_tank, 13) {
         refittable_cargo_classes:     bitmask(CC_LIQUID);
         non_refittable_cargo_classes: bitmask(CC_PASSENGERS);
         default_cargo_type:           OIL_;
-        cargo_capacity:               15;
+        cargo_capacity:               CAP_TANK;
+        misc_flags:                   bitmask(5);   // capacity independent of default cargo
     }
-    graphics { default: ss_wagon_tank; }
+    graphics {
+        cargo_capacity: sw_cap_tank;
+        default:        ss_wagon_tank;
+    }
 }
