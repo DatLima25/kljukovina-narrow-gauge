@@ -11,4 +11,6 @@ Version 1 (2026-12-16)
   gauge), falling back to normal rail.
 - Cargo assigned by cargo class; compatible with default cargoes and FIRS.
 
-V2 fixed cargo types for FIRS
+V2 (2026.12.17) fixed cargo types for FIRS
+
+V3 (2026.12.17) fixed cargo capacity dependent on multipliers
